@@ -293,16 +293,16 @@ In diesem Kapitel werden die zur Bearbeitung mitgegebenen Dateien mit Hilfe von 
 \label{sec:logincipher}
 
 Die Datei LoginCipher ist ein kleines Cipher Rätsel. Es muss hier das Passwort gefunden werden. 
-Nach dem Starten der Datei kommt folgende Ausgabe:
+Nach dem Starten der Datei kommt die Ausgabe aus dem Listing \ref{lst:ausgabelogincipher}:
 
 \begin{lstlisting}[language=bash,%
-                   caption={Ausgabe loginCipher},label=lst:test]
+                   caption={Ausgabe loginCipher},label=lst:ausgabelogincipher]
 student@debian12:~/Schreibtisch$ ./loginCipher 
 Don't patch it!
-Insert your password: 
+Insert your password:  
 \end{lstlisting}
 
-Wenn man irgendetwas eingibt und Return drückt bekommt man die Meldung, dass das Passwort falsch ist.
+Wenn man irgendetwas eingibt und Return drückt, bekommt man die Meldung, dass das Passwort falsch ist.
 
 \begin{lstlisting}[language=bash,%
                    caption={Ausgabe bei falschem Password},label=lst:test]
@@ -311,15 +311,15 @@ Wrong!
 
 Nach dem Ausführen der Datei laden wir sie in Ghidra rein. Dazu Ghidra öffnen und ein neues 
 Projekt starten. In das Projekt wird die Datei importiert. Das sieht aus wie in Abbildung \ref{fig:importLoginCipher}
-Ghidra erkennt den Dateitype korrekt daher kann man einfach auf Ok klicken. Danach präsentiert Ghidra die Import 
-Results hier kann man nochmals auf Ok klicken. In der Liste der Importierten Dateien doppelt auf loginCipher klicken, 
-damit man den CodeBrowser öffnet. Beim ersten öffnen wird man gefragt ob die Datei Analysiert werden soll. Da das 
-gewollt ist einfach mit Yes bestätigen. Es wird eine Liste mit Checkboxen angezeigt. Die Standard Einstellungen sind 
+Ghidra erkennt den Dateitype korrekt, daher kann man einfach auf Ok klicken. Danach präsentiert Ghidra die Import 
+Results. Hier kann man nochmals auf Ok klicken. In der Liste der Importierten Dateien doppelt auf loginCipher klicken, 
+damit man den CodeBrowser öffnet. Beim ersten öffnen wird man gefragt, ob die Datei Analysiert werden soll. Da das 
+gewollt ist, einfach mit Yes bestätigen. Es wird eine Liste mit Checkboxen angezeigt. Die Standard Einstellungen sind 
 für die erste Analyse ausreichend. Daher kann mit einem Klick auf die Taste Analyze bestätigt werden. 
 
 \begin{figure}[h]
   \centering
-  \includegraphics[scale=.5]{./images/loginCipher_import_in_ghidra.jpg} %.6 original scale changed jsut for tsting
+  \includegraphics[scale=.5]{./images/loginCipher_import_in_ghidra.jpg}
   \caption{Import der loginCipher in Ghidra
   \label{fig:importLoginCipher}}
 \end{figure}
@@ -337,21 +337,29 @@ Code.
 
 \begin{figure}[h]
   \centering
-  \includegraphics[scale=.5]{./images/loginCipher_entry_methode.jpg} %.6 original scale changed jsut for tsting
+  \includegraphics[scale=.5]{./images/loginCipher_entry_methode.jpg}
   \caption{Entry Methode in loginCipher
   \label{fig:importLoginCipher}}
 \end{figure}
 
-Wenn man den Code liest stellt man fest, dass die Zeile 7 libc start main heißt und eine Methodenzeiger mit dem 
-Namen FUN 001012a1 übergibt. Diesen kann man doppelklicken um an die Stelle zu springen wo die Methode definiert ist.
+Wenn man den Code in der Abbildung \ref{fig:importLoginCipher} liest, stellt man fest, dass die Zeile 7 \_\_libc\_start\_main 
+heißt und eine Methodenzeiger mit dem Namen FUN\_001012a1 übergibt. Diesen kann man doppelklicken, um an die Stelle zu 
+springen, an der die Methode definiert ist.
 
-Wenn man sich Zeile für Zeile den Code anschaut, sieht man, dass alle verschlüsselte Strings in eine Methode rein gegeben 
+Wenn man sich Zeile für Zeile den Code aus Abbildung \ref{fig:main} anschaut, sieht man, dass alle verschlüsselte Strings in eine Methode rein gegeben 
 werden. So also die Annahme, dass dies die Entschlüsselungsmethode ist. Ein Doppelklick auf die Methode öffnet sie. Hier 
 sind 2 „puts“ zu sehen. Diese geben den Inhalt des Strings auf der Konsole aus. Vor diesen „Puts“ werden die Strings via 
-strcpy in eine Variable geladen und in die Methode „FUN 00101218“ gegeben. Der Inhalt scheint also den String noch Mals 
-zu bearbeiten bevor er ausgegeben wird. Ein weiterer Doppelklick auf die Methode „FUN 00101218“ zeigt den Inhalt der Methode. 
-Zu sehen ist eine For-Schleife die über den String iteriert und die Buchstaben verändert. Sieht so aus, wie der Cipher 
+strcpy in eine Variable geladen und in die Methode „FUN\_00101218“ gegeben. Der Inhalt scheint also den String noch Mals 
+zu bearbeiten, bevor er ausgegeben wird. Ein weiterer Doppelklick auf die Methode „FUN\_00101218“ zeigt den Inhalt der Methode. 
+Zu sehen ist eine For-Schleife, die über den String iteriert und die Buchstaben verändert. Sieht so aus, wie der Cipher 
 decrypt für die Strings. 
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[scale=.5]{./images/loginCipher_main.jpg} 
+  \caption{Methode FUN\_001012a1
+  \label{fig:main}}
+\end{figure}
 
 Hier die Idee um das zu testen: Den Code in eine C-Datei kopieren und die verschlüsselten Strings rein geben, die in der 
 „Defined Strings“ Liste zu sehen waren.
@@ -402,7 +410,7 @@ int main(){
 \end{lstlisting}
 
 Das Programm wird kompiliert mit "g++ decrypt.c -o decrypt". Ausführbar gemacht wird es mit „chmod +x decrypt“.
-Und nach dem laufen lassen kommt folgende Ausgabe:
+Und nach dem laufen lassen kommt die Ausgabe vom Listing \ref{lst:decipherstrings}:
 
 \begin{lstlisting}[language=bash,%
                    caption={Entschlüsselte Strings},label=lst:decipherstrings]
@@ -415,10 +423,10 @@ Wrong!
 \end{lstlisting}
 
 Das sieht aus als hätte es funktioniert. Der String "ccs-passwd44" könnte das Passwort sein. Zum starten wird 
-also „./loginCipher“ eingegeben und danach den Passwortstring eingeben.
+also „./loginCipher“ eingegeben und danach den Passwortstring eingeben. Siehe Ausgabe Listing \ref{lst:loesung}
 
 \begin{lstlisting}[language=bash,%
-                   caption={Überprüfung der Lösung},label=lst:test]
+                   caption={Überprüfung der Lösung},label=lst:loesung]
 student@debian12:~/Schreibtisch$ ./loginCipher
 Don't patch it!
 Insert your password: ccs-passwd44
