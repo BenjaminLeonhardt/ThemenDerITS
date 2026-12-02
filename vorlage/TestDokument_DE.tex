@@ -302,10 +302,11 @@ Don't patch it!
 Insert your password:  
 \end{lstlisting}
 
-Wenn man irgendetwas eingibt und Return drückt, bekommt man die Meldung, dass das Passwort falsch ist.
+Wenn man irgendetwas eingibt und Return drückt, bekommt man die Meldung, dass das Passwort 
+falsch ist. Siehe Listing \ref{lst:wrong}
 
 \begin{lstlisting}[language=bash,%
-                   caption={Ausgabe bei falschem Password},label=lst:test]
+                   caption={Ausgabe bei falschem Password},label=lst:wrong]
 Wrong!
 \end{lstlisting}
 
@@ -339,26 +340,33 @@ Code.
   \centering
   \includegraphics[scale=.5]{./images/loginCipher_entry_methode.jpg}
   \caption{Entry Methode in loginCipher
-  \label{fig:importLoginCipher}}
+  \label{fig:entrymethod}}
 \end{figure}
 
-Wenn man den Code in der Abbildung \ref{fig:importLoginCipher} liest, stellt man fest, dass die Zeile 7 \_\_libc\_start\_main 
+Wenn man den Code in der Abbildung \ref{fig:entrymethod} liest, stellt man fest, dass die Zeile 7 \_\_libc\_start\_main 
 heißt und eine Methodenzeiger mit dem Namen FUN\_001012a1 übergibt. Diesen kann man doppelklicken, um an die Stelle zu 
 springen, an der die Methode definiert ist.
-
-Wenn man sich Zeile für Zeile den Code aus Abbildung \ref{fig:main} anschaut, sieht man, dass alle verschlüsselte Strings in eine Methode rein gegeben 
-werden. So also die Annahme, dass dies die Entschlüsselungsmethode ist. Ein Doppelklick auf die Methode öffnet sie. Hier 
-sind 2 „puts“ zu sehen. Diese geben den Inhalt des Strings auf der Konsole aus. Vor diesen „Puts“ werden die Strings via 
-strcpy in eine Variable geladen und in die Methode „FUN\_00101218“ gegeben. Der Inhalt scheint also den String noch Mals 
-zu bearbeiten, bevor er ausgegeben wird. Ein weiterer Doppelklick auf die Methode „FUN\_00101218“ zeigt den Inhalt der Methode. 
-Zu sehen ist eine For-Schleife, die über den String iteriert und die Buchstaben verändert. Sieht so aus, wie der Cipher 
-decrypt für die Strings. 
 
 \begin{figure}[h]
   \centering
   \includegraphics[scale=.5]{./images/loginCipher_main.jpg} 
   \caption{Methode FUN\_001012a1
   \label{fig:main}}
+\end{figure}
+
+Wenn man sich Zeile für Zeile den Code aus Abbildung \ref{fig:main} anschaut, sieht man, dass alle verschlüsselte Strings 
+in eine Methode rein gegeben werden. So also die Annahme, dass dies die Entschlüsselungsmethode ist. Ein Doppelklick auf 
+die Methode öffnet sie. Hier sind 2 „puts“ zu sehen. Diese geben den Inhalt des Strings auf der Konsole aus. Vor diesen 
+„Puts“ werden die Strings via strcpy in eine Variable geladen und in die Methode „FUN\_00101218“ gegeben. Der Inhalt scheint 
+also den String noch Mals zu bearbeiten, bevor er ausgegeben wird. Ein weiterer Doppelklick auf die Methode „FUN\_00101218“ 
+zeigt den Inhalt der Methode. In Abbildung \ref{fig:cipher} dargestellt. Zu sehen ist eine For-Schleife, die über den String 
+iteriert und die Buchstaben verändert. Sieht so aus, wie der Cipher decrypt für die Strings. 
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[scale=.5]{./images/loginCipher_cipherMethod.jpg} 
+  \caption{Methode FUN\_00101218
+  \label{fig:cipher}}
 \end{figure}
 
 Hier die Idee um das zu testen: Den Code in eine C-Datei kopieren und die verschlüsselten Strings rein geben, die in der 
@@ -422,8 +430,9 @@ Correct!
 Wrong!
 \end{lstlisting}
 
-Das sieht aus als hätte es funktioniert. Der String "ccs-passwd44" könnte das Passwort sein. Zum starten wird 
-also „./loginCipher“ eingegeben und danach den Passwortstring eingeben. Siehe Ausgabe Listing \ref{lst:loesung}
+Das sieht aus als hätte es funktioniert. Der String „ccs-passwd44“ könnte das Passwort sein. Zum Starten wird 
+also „./loginCipher“ eingegeben Enter gedrück und danach den Passwortstring eingeben. Siehe Ausgabe Listing \ref{lst:loesung}.
+Der String war also das gesuchte Passwort.
 
 \begin{lstlisting}[language=bash,%
                    caption={Überprüfung der Lösung},label=lst:loesung]
@@ -434,7 +443,38 @@ Correct!
 student@debian12:~/Schreibtisch$ 
 \end{lstlisting}
 
+Zur Vollständigkeit wird der C-Code in Python konvertiert.
 
+\begin{lstlisting}[language=python,%
+                   caption={Python Code der Decrypt Methode},label=lst:pythondecrypt]
+def decryptmessage(param):
+    local_14 = 0x7b1
+    retString = ""
+    for char in param:
+        local_14 = (local_14 * 7) % 0x10000;
+        char = ord(char) - ((local_14%256) + (int(local_14//10)%256)  * -10)
+        retString += chr(char%256)
+    return retString
+
+print(decryptmessage("Gtu.}’uj{fq!p{$"))
+print(decryptmessage("%64[^ ]"))
+print(decryptmessage("fhz4yhx|~g=5"))
+print(decryptmessage("Ftyynjy*"))
+print(decryptmessage("Zwvup("))
+\end{lstlisting}
+
+Das Ergebnis ist das Gleiche wie in Listing \ref{lst:decipherstrings}. Zum direkten Vergleich siehe 
+Listing \ref{lst:pythonoutput}. Das Passwort kann im Klartext gelesen werden.
+
+\begin{lstlisting}[language=bash,%
+                   caption={Überprüfung der Lösung},label=lst:pythonoutput]
+PS C:\ThemenDerITS\python> python .\decrypt.py
+Don't patch it!
+"1-TUX
+ccs-passwd44
+Correct!
+Wrong!
+\end{lstlisting}
 
 %---
 \chapter{Implementierung}
