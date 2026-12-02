@@ -1,6 +1,16 @@
 \documentclass[oneside]{ausarbeitung}
 \bibliography{latexlit}
+\usepackage{listings}
+\usepackage{xcolor}
 
+\lstset{
+    language=C,
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    literate={\%}{{\%}}1
+}
 
 % ----------------------------------------------------------------------
 
@@ -259,21 +269,164 @@ Anforderungsanalyse des \ac{rup}.
 
 %---
 \chapter{Lösung der Aufgabendateien}
-\label{cha:loesungskonzept}
+\label{cha:loesung}
 
-Auf der Basis der im vorangegangenen Kapitel erstellten Problemanalyse
-und der im Grundlagenkapitel aufgearbeiteten theoretischen Kenntnisse
-wird ein Lösungskonzept erarbeitet.
+In diesem Kapitel werden die zur Bearbeitung mitgegebenen Dateien mit Hilfe von Ghidra Analysiert und gelöst. 3 Dateien sind es:
 
-Bei Software-Projekten entspricht dieses Kapitel typischerweise der
-Analyse \& Design-Phase des \ac{rup}. Typische Ergebnisse dieser Phase sind
-Klassendiagramme etc.
+\begin{itemize}
+\item basicObjectOrientation.cpp
+\item SimpleKeyGen
+\item loginCipher
+\end{itemize}
+
+\section{BasicObjectOrientation}
+\label{sec:basicobjectorientation}
+
+
 
 \section{SimpleKeyGen}
-\label{sec:grundlagengebieta}
+\label{sec:simplekeyGen}
 
-\section{LoginCypher}
-\label{sec:grundlagengebieta}
+
+ 
+\section{LoginCipher}
+\label{sec:logincipher}
+
+Die Datei LoginCipher ist ein kleines Cipher Rätsel. Es muss hier das Passwort gefunden werden. 
+Nach dem Starten der Datei kommt folgende Ausgabe:
+
+\begin{lstlisting}[language=bash,%
+                   caption={Ausgabe loginCipher},label=lst:test]
+student@debian12:~/Schreibtisch$ ./loginCipher 
+Don't patch it!
+Insert your password: 
+\end{lstlisting}
+
+Wenn man irgendetwas eingibt und Return drückt bekommt man die Meldung, dass das Passwort falsch ist.
+
+\begin{lstlisting}[language=bash,%
+                   caption={Ausgabe bei falschem Password},label=lst:test]
+Wrong!
+\end{lstlisting}
+
+Nach dem Ausführen der Datei laden wir sie in Ghidra rein. Dazu Ghidra öffnen und ein neues 
+Projekt starten. In das Projekt wird die Datei importiert. Das sieht aus wie in Abbildung \ref{fig:importLoginCipher}
+Ghidra erkennt den Dateitype korrekt daher kann man einfach auf Ok klicken. Danach präsentiert Ghidra die Import 
+Results hier kann man nochmals auf Ok klicken. In der Liste der Importierten Dateien doppelt auf loginCipher klicken, 
+damit man den CodeBrowser öffnet. Beim ersten öffnen wird man gefragt ob die Datei Analysiert werden soll. Da das 
+gewollt ist einfach mit Yes bestätigen. Es wird eine Liste mit Checkboxen angezeigt. Die Standard Einstellungen sind 
+für die erste Analyse ausreichend. Daher kann mit einem Klick auf die Taste Analyze bestätigt werden. 
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[scale=.5]{./images/loginCipher_import_in_ghidra.jpg} %.6 original scale changed jsut for tsting
+  \caption{Import der loginCipher in Ghidra
+  \label{fig:importLoginCipher}}
+\end{figure}
+
+Der erste Schritt, bevor wir in den Code springen, ist ein Blick in die Strings Liste die Ghidra bereithält. Dazu oben 
+auf „Window“ und dann „Defined Strings“ auswählen. Hier werden alle Strings angezeigt, die in der ELF-Datei gespeichert 
+sind. Was sofort ins Auge springt, sind eine Hand voll verschlüsselte Strings, jedoch keine Klartext Strings. D.h. 
+über die Strings Funktion bekommt man keine Information wie das Passwort heißt. Und weiter, es wird mit hoher 
+Wahrscheinlichkeit eine Entschlüsselungsfunktion geben. Mit diesen Informationen kann das Fenster der „Defined Strings“ 
+wieder geschlossen werden. 
+
+Erster auffälliger Punkt ist, dass man keine Main Methode sieht. Die Start Methode heißt hier „entry“. Diese kann im 
+Symbol Tree unter Functions doppelgeklickt werden. Dann springt Ghidra an diese Stelle und decompiled den Assembler 
+Code. 
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[scale=.5]{./images/loginCipher_entry_methode.jpg} %.6 original scale changed jsut for tsting
+  \caption{Entry Methode in loginCipher
+  \label{fig:importLoginCipher}}
+\end{figure}
+
+Wenn man den Code liest stellt man fest, dass die Zeile 7 libc start main heißt und eine Methodenzeiger mit dem 
+Namen FUN 001012a1 übergibt. Diesen kann man doppelklicken um an die Stelle zu springen wo die Methode definiert ist.
+
+Wenn man sich Zeile für Zeile den Code anschaut, sieht man, dass alle verschlüsselte Strings in eine Methode rein gegeben 
+werden. So also die Annahme, dass dies die Entschlüsselungsmethode ist. Ein Doppelklick auf die Methode öffnet sie. Hier 
+sind 2 „puts“ zu sehen. Diese geben den Inhalt des Strings auf der Konsole aus. Vor diesen „Puts“ werden die Strings via 
+strcpy in eine Variable geladen und in die Methode „FUN 00101218“ gegeben. Der Inhalt scheint also den String noch Mals 
+zu bearbeiten bevor er ausgegeben wird. Ein weiterer Doppelklick auf die Methode „FUN 00101218“ zeigt den Inhalt der Methode. 
+Zu sehen ist eine For-Schleife die über den String iteriert und die Buchstaben verändert. Sieht so aus, wie der Cipher 
+decrypt für die Strings. 
+
+Hier die Idee um das zu testen: Den Code in eine C-Datei kopieren und die verschlüsselten Strings rein geben, die in der 
+„Defined Strings“ Liste zu sehen waren.
+
+
+
+\begin{lstlisting}[language=c,%
+                   caption={Entschlüsselungsprogramm},label=lst:decipher]
+#include <stdio.h>
+#include <iostream>
+#include <string>
+
+char* decryptmessage(char *param_1){
+  int local_14;
+  char *local_10;
+
+  local_14 = 0x7b1;
+  for (local_10 = param_1; *local_10 != '\0'; local_10 = local_10 + 1) {
+    local_14 = (local_14 * 7) % 0x10000;
+    *local_10 = *local_10 - ((char)local_14 + (char)(local_14 / 10) * -10);
+  }
+  return param_1;
+}
+
+int main(){
+    char enc[] = "Gtu.}'uj{fq!p{$";
+    decryptmessage(enc);
+    std::cout << enc << std::endl;
+
+    char enc2[] = "%64[^ ]";
+    decryptmessage(enc2);
+    std::cout << enc2 << std::endl;
+
+    char enc3[] = "fhz4yhx|~g=5";
+    decryptmessage(enc3);
+    std::cout << enc3 << std::endl;
+
+    char enc4[] = "Ftyynjy*";
+    decryptmessage(enc4);
+    std::cout << enc4 << std::endl;
+
+    char enc5[] = "Zwvup(";
+    decryptmessage(enc5);
+    std::cout << enc5 << std::endl;
+
+    return 0;
+}
+\end{lstlisting}
+
+Das Programm wird kompiliert mit "g++ decrypt.c -o decrypt". Ausführbar gemacht wird es mit „chmod +x decrypt“.
+Und nach dem laufen lassen kommt folgende Ausgabe:
+
+\begin{lstlisting}[language=bash,%
+                   caption={Entschlüsselte Strings},label=lst:decipherstrings]
+student@debian12:~/Schreibtisch$ ./decrypt 
+Don't patch it!
+"1-TUX
+ccs-passwd44
+Correct!
+Wrong!
+\end{lstlisting}
+
+Das sieht aus als hätte es funktioniert. Der String "ccs-passwd44" könnte das Passwort sein. Zum starten wird 
+also „./loginCipher“ eingegeben und danach den Passwortstring eingeben.
+
+\begin{lstlisting}[language=bash,%
+                   caption={Überprüfung der Lösung},label=lst:test]
+student@debian12:~/Schreibtisch$ ./loginCipher
+Don't patch it!
+Insert your password: ccs-passwd44
+Correct!
+student@debian12:~/Schreibtisch$ 
+\end{lstlisting}
+
+
 
 %---
 \chapter{Implementierung}
