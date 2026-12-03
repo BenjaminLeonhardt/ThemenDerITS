@@ -282,6 +282,90 @@ In diesem Kapitel werden die zur Bearbeitung mitgegebenen Dateien mit Hilfe von 
 \section{BasicObjectOrientation}
 \label{sec:basicobjectorientation}
 
+Bei der basicObjectOrientation.cpp Datei handelt es sich um eine C++-Quellcode Datei. Das heißt der Code ist in C++, vollständig 
+vorhanden und bekannt. Sinn der Datei ist es die Objekte einer Objektorientierten Sprache in Ghidra wieder zu erkennen. Der 
+Inhalt der Datei wird in Listing \ref{lst:basicObjectOrientation} dargestellt.
+
+\begin{lstlisting}[language=c,%
+                   caption={Entschlüsselungsprogramm},label=lst:basicObjectOrientation]
+#include <stdio.h>
+#include <iostream>
+using std::cout;
+using std::endl;
+class Testclass
+{
+  // 4 Bytes
+  int var1;
+public:
+  // 4 Bytes
+  int var2 = 2;
+  // 4 Bytes
+  int var3 = 3;
+
+  // No additional space for following, because this pointer will tell that they
+  // are part of this object, RCX register will contain the this pointer before
+  // a function gets called
+  Testclass() {
+    var1 = 1;
+    cout << "In Constructor" << endl;
+  }
+  int get_var1() {
+    return var1;
+  }
+};
+int main() {
+  // Stack
+  // 8 Bytes pointer (64 bit)
+  Testclass *sample1 = new Testclass();
+  // 4 Bytes
+  int ret = 0;
+  ret = sample1->get_var1();
+  sample1->var2 = 99;
+  sample1->var3 = 98;
+  delete(sample1);
+  cout << ret << endl;
+  return 0;
+}
+\end{lstlisting}
+
+Der Code kann mit dem Befehl „g++ basicObjectOrientation.cpp -o basicObjectOrientation“ kompiliert werden. Danach bekommt man 
+eine ELF-Datei mit dem Namen basicObjectOrientation. Diese kann direkt mit dem Befehl aus dem Listing
+\ref{lst:ausgabebasicObjectOrientation} ausgeführt werden.
+
+\begin{lstlisting}[language=bash,%
+                   caption={Ausgabe SimpleKeyGen},label=lst:ausgabebasicObjectOrientation]
+student@debian12:~/Schreibtisch$ ./basicObjectOrientation 
+In Constructor
+1
+\end{lstlisting}
+
+Alles was man in Listing \ref{lst:ausgabebasicObjectOrientation} sieht sind die 2 cout-Ausgaben aus Zeile 20 und 36 des 
+Listing \ref{lst:basicObjectOrientation}. Es passiert allerdings in Wirklichkeit noch etwas mehr. Als erstes wird der 
+Konstruktor aufgerufen (Zeile 29). Dort erhalten var1 bis var3 ihren Wert (Zeile 11, 13 und 19). Danach wird die Ausgabe 
+„In Constructor“ ausgegeben. In Zeile 31 wird eine Variable deklariert mit dem Namen ret. Diese bekommt den Wert der in 
+var1 drin stand (Zeile 32). In den Zeile 33 und 34 werden die Werte von var2 und var3 überschrieben. Der Destruktor wird 
+in Zeile 35 aufgerufen. Um zuletzt noch den Inhalt der Variable ret in Zeile 36 auszugeben.
+
+Der nächste Schritt ist es die Kompilierte ELF-Datei in Ghidra zu laden um zu sehen wie der Code und alles was passiert 
+von Ghidra dargestellt wird. Dazu Ghidra mit dem Befehl „./ghidraRun“ starten. Dort auf File klicken und Import File 
+auswählen. In den Ordner in dem sich die Datei basicObjectOrientation befindet navigieren und diese doppelklicken. Ghidra 
+erkennt die Datei mit der korrekten Sprache also x86:LE:64:default:gcc, daher kann mit einem Klick auf Ok bestätigt werden. 
+Es öffnet sich das Fenster Import Results Summary welches einiges an Informationen über die ELF-Datei anzeigt. Mit einem 
+weiteren Klick auf Ok kann dieses Fenster geschlossen werden. Es muss dann um den CodeBrowser zu öffnen ein letztes mal 
+noch auf basicObjectOrientation doppel-geklickt werden. Die Frage ob basicObjectOrientation Analysiert werden sollen mit 
+„Yes“ bestätigen. Und noch mals auf „Analyze“ klicken. 
+
+Um in die Main Methode zu kommen kann links im „Symbol Tree„ „Functions“ erweitert werden, etwas runterscrollen und mit 
+einem Doppelklick auf Main springt Ghidra zur Main Methode und Decompiliert sie. Dargestellt wird die Methode in Abbildung 
+\ref{fig:basicObjectOrientationMain}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[scale=.5]{./images/basicObjectOrientation_main.jpg}
+  \caption{basicObjectOrientation main Methode
+  \label{fig:basicObjectOrientationMain}}
+\end{figure}
+
 
 
 \section{SimpleKeyGen}
