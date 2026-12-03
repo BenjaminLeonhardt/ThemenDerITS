@@ -287,6 +287,89 @@ In diesem Kapitel werden die zur Bearbeitung mitgegebenen Dateien mit Hilfe von 
 \section{SimpleKeyGen}
 \label{sec:simplekeyGen}
 
+SimpleKeyGen ist eine KeyGen Challenge. D.h. Es muss der richtige Key eingegeben werden um sie zu schaffen. Wenn man sie ausführt, 
+kommt die Meldung wie die Datei funktioniert. Siehe Listing \ref{lst:ausgabesimplekeygen}.
+
+\begin{lstlisting}[language=bash,%
+                   caption={Ausgabe SimpleKeyGen},label=lst:ausgabesimplekeygen]
+student@debian12:~/Schreibtisch$ ./SimpleKeyGen 
+./SimpleKeyGen [SERIAL] 
+\end{lstlisting}
+
+
+Wenn man eine Serialnummer angibt sieht die Ausgabe aus wie in Listing \ref{lst:ausgabesimplekeygenmitkey}.
+
+\begin{lstlisting}[language=bash,%
+                   caption={Ausgabe SimpleKeyGen mit Key},label=lst:ausgabesimplekeygenmitkey]
+student@debian12:~/Schreibtisch$ ./SimpleKeyGen 1234
+Bad Serial
+\end{lstlisting}
+
+Als nächstes wird die Datei in Ghidra importiert. Dazu Ghidra öffnen, dann oben links auf File -> import File. 
+In den Ordner navigieren in dem sich die Datei befindet und Doppelklicken. Ghidra erkennt die Datei richtig 
+daher kann im Import Fenster auf Ok geklickt werden. Siehe Abbildung \ref{fig:importSimpleKeyGen}. 
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[scale=.5]{./images/simpleKeyGen_import_in_ghidra.jpg}
+  \caption{Import der SimpleKeyGen Datei in Ghidra
+  \label{fig:importSimpleKeyGen}}
+\end{figure}
+
+Nach dem Bestätigen nochmals einen Doppelklick auf SimpleKeyGen. Darauf fragt Ghidra, ob die Datei analysiert 
+werden soll. Das ganze mit Yes bestätigen. In der Analyzer Liste sind nicht alle Checkboxen angehakt. Das ist 
+aber ok so und kann mit einem Klick auf den Button Analyze bestätigt werden.
+
+Zuerst wird die Main Methode angesprungen. Diese wird im Symbol Tree unter Functions aufgelistet. Auf main 
+also doppelklicken. Ghidra springt darauf zur main und dekompiliert diese. Zu sehen ist das in Abbildung 
+\ref{fig:mainSimpleKeyGen}.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[scale=.5]{./images/simpleKeyGen_main.jpg}
+  \caption{SimpleKeyGen main methode
+  \label{fig:mainSimpleKeyGen}}
+\end{figure}
+
+Was direkt auffällt, ist der Aufruf der Methode checkSerial in Zeile 11. Diese kann durch einen Doppelklick 
+angesprungen werden. Auf den ersten Blick sieht der Code dort etwas unübersichtlich aus. Durch umbenennen der 
+Variablen kann dieser aber übersichtlicher gemacht werden. Die Variable sVar1 z.B. ist die länge des Strings, 
+wie in Zeile 9 leicht zu erkennen ist. Also benennen wir sie um in length in dem sie mit einem linksklick 
+heighlighted und mit einem Rechtsklick um das Kontextmenü zu öffnen. In dem dann Rename Variable auswählen und 
+length eingeben. Weiter ist die Variable local\_1c wohl die Counter Variable, weil sie in der For-Schleife in 
+Zeile 11 auf 0 gesetzt wird und in Zeile 11 immer um 2 inkrementiert wird. D.h. diese auch umbenennen in Counter.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[scale=.5]{./images/simpleKeyGen_checkSerial.jpg}
+  \caption{SimpleKeyGen checkSerial methode
+  \label{fig:checkSerialSimpleKeyGen}}
+\end{figure}
+
+Nun kann man den Algorithmus schon lesen. Wenn der String eine Länge von Hex 0x10 hat (Zeile 9) wird die 
+For-Schleife in Zeile 11 aufgerufen. In der For-Schleife wird der übergebene String durchlaufen. Der Counter 
+wird immer um 2 inkrementiert. Die If-Bedingung in Zeile 13 schaut sich dann immer 2 nebeneinander liegende 
+Elemente aus dem String an und berechnet die Differenz. Wenn diese ungleich -1 ist wird der Ausdruck true und 
+es wird 0xffffffff zurück gegeben.
+
+Ein Blick zurück in die Main-Methode zeigt aber, dass nur wenn 0 zurück gegeben wird der SerialKey als gültig 
+akzeptiert wird. D.h. es ist nicht gewollt, dass die If-Bedingung in Zeile 13 true wird. Und weiter heißt das, 
+dass die Zeichen die nebeneinander sind -1 ergeben müssen. 
+Um alles noch mal zusammen zu fassen:
+
+\begin{itemize}
+\item Key muss 16 Zeichen lang sein
+\item Und der Key muss -1 ergeben für nebeneinander liegende Zahlen
+\end{itemize}
+
+Ein Key für den das zutrifft wäre 1212121212121212. Zum ausprobieren das Programm wie in Listing 
+\ref{lst:SimpleKeyGengeloest} starten:
+
+\begin{lstlisting}[language=bash,%
+                   caption={Ausgabe loginCipher},label=lst:SimpleKeyGengeloest]
+student@debian12:~/Schreibtisch$ ./SimpleKeyGen 1212121212121212
+Good Serial
+\end{lstlisting}
 
  
 \section{LoginCipher}
@@ -321,7 +404,7 @@ für die erste Analyse ausreichend. Daher kann mit einem Klick auf die Taste Ana
 \begin{figure}[h]
   \centering
   \includegraphics[scale=.5]{./images/loginCipher_import_in_ghidra.jpg}
-  \caption{Import der loginCipher in Ghidra
+  \caption{Import der loginCipher Datei in Ghidra
   \label{fig:importLoginCipher}}
 \end{figure}
 
@@ -371,8 +454,6 @@ iteriert und die Buchstaben verändert. Sieht so aus, wie der Cipher decrypt fü
 
 Hier die Idee um das zu testen: Den Code in eine C-Datei kopieren und die verschlüsselten Strings rein geben, die in der 
 „Defined Strings“ Liste zu sehen waren.
-
-
 
 \begin{lstlisting}[language=c,%
                    caption={Entschlüsselungsprogramm},label=lst:decipher]
@@ -452,7 +533,7 @@ def decryptmessage(param):
     retString = ""
     for char in param:
         local_14 = (local_14 * 7) % 0x10000;
-        char = ord(char) - ((local_14%256) + (int(local_14//10)%256)  * -10)
+        char = ord(char) - ((local_14%256) + ((local_14//10)%256)  * -10)
         retString += chr(char%256)
     return retString
 
