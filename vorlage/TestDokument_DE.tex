@@ -340,7 +340,7 @@ In Constructor
 1
 \end{lstlisting}
 
-Alles was man in Listing \ref{lst:ausgabebasicObjectOrientation} sieht sind die 2 cout-Ausgaben aus Zeile 20 und 36 des 
+Alles was man in Listing \ref{lst:ausgabebasicObjectOrientation} sieht, sind die 2 cout-Ausgaben aus Zeile 20 und 36 des 
 Listing \ref{lst:basicObjectOrientation}. Es passiert allerdings in Wirklichkeit noch etwas mehr. Als erstes wird der 
 Konstruktor aufgerufen (Zeile 29). Dort erhalten var1 bis var3 ihren Wert (Zeile 11, 13 und 19). Danach wird die Ausgabe 
 „In Constructor“ ausgegeben. In Zeile 31 wird eine Variable deklariert mit dem Namen ret. Diese bekommt den Wert der in 
@@ -356,8 +356,8 @@ weiteren Klick auf Ok kann dieses Fenster geschlossen werden. Es muss dann um de
 noch auf basicObjectOrientation doppel-geklickt werden. Die Frage ob basicObjectOrientation Analysiert werden sollen mit 
 „Yes“ bestätigen. Und noch mals auf „Analyze“ klicken. 
 
-Um in die Main Methode zu kommen kann links im „Symbol Tree„ „Functions“ erweitert werden, etwas runterscrollen und mit 
-einem Doppelklick auf Main springt Ghidra zur Main Methode und Decompiliert sie. Dargestellt wird die Methode in Abbildung 
+Um in die Main Methode zu kommen, kann links im „Symbol Tree„ „Functions“ erweitert werden, etwas runterscrollen und mit 
+einem Doppelklick auf „main“ springt Ghidra zur Main Methode und Decompiliert sie. Dargestellt wird die Methode in Abbildung 
 \ref{fig:basicObjectOrientationMain}
 
 \begin{figure}[h]
@@ -367,7 +367,25 @@ einem Doppelklick auf Main springt Ghidra zur Main Methode und Decompiliert sie.
   \label{fig:basicObjectOrientationMain}}
 \end{figure}
 
+Wenn man nun das Listing \ref{lst:basicObjectOrientation} und die Abbildung \ref{fig:basicObjectOrientationMain} miteinander 
+vergleicht, sieht man sofort, dass sie sich sehr ähneln. Die integer Variable ret heißt nun nach dem Dekompilieren iVar1. 
+Das Objekt sample heißt this im dekompilierten Code. Zeile 13 und 14 der Abbildung \ref{fig:basicObjectOrientationMain}, 
+sind das setzen der Variablen des sample Testclass Objekts, die in Zeile 33 und 34 des Listings \ref{lst:basicObjectOrientation} 
+zu finden sind. 
 
+Die Zeile 13 genauer betrachtet also 
+
+\begin{lstlisting}[language=c,%
+                   caption={Zeile 13 des Decompilierten Codes},label=lst:line13]
+*(undefined4 *)(this + 4) = 99;
+\end{lstlisting}
+
+This ist der Pointer zum Objekt. Plus 4 bedeutet, dass 4 Byte weiter etwas gespeichert wird. Dort wird ein undefined4 Zeiger 
+gespeichert. Dieser sagt aus, dass die Zahl 99 die in die Position this + 4 geschrieben wird, 4 Byte einnimmt. 
+
+Zeile 15 bis 17 aus Abbildung \ref{fig:basicObjectOrientationMain} entspricht dem Delete aus Zeile 35 des Listing 
+\ref{lst:basicObjectOrientation}. Und am Ende noch Zeile 18 und 19 entspricht dem „cout“ in Zeile 36 des Listings 
+\ref{lst:basicObjectOrientation}.
 
 \section{SimpleKeyGen}
 \label{sec:simplekeyGen}
