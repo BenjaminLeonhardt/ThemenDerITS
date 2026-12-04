@@ -250,23 +250,56 @@ und dort nach \textsc{Bib}\TeX{} exportieren.
 
 %---
 \chapter{Installation}
-\label{cha:problemanalyse}
+\label{cha:installation}
 
-Die Analyse des zu lösenden Problems ist Grundlage für jedes
-ingenieurmäßige Vorgehen. Daher soll in diesem Kapitel das zu lösenden
-Problem auf Basis des im Grundlagenkapitel aufbereiteten Wissens
-analysiert werden. Hierzu ist insbesondere notwendig zu klären, wie sich
-das Gesamtproblem in Teilprobleme zerlegen lässt und welche
-Abhängigkeiten zwischen diesen bestehen.
+Um Ghidra zum Laufen zu bringen benötigt man Java. Dieses Kapitel führt über die Schritte die nötig sind Ghidra zum 
+Laufen zu bringen. Die minimum Hardwareanforderungen für Ghidra sind folgende:
 
-Bei Software-Projekten befindet sich an dieser Stelle typischerweise die
-Anforderungsanalyse des \ac{rup}.
+\begin{itemize}
+\item 4 GB RAM 
+\item 1 GB storage (für die Ghidra binaries) 
+\item Dual monitors strongly suggested
+\end{itemize}
 
-\section{Java SDK}
+Die unterstützen Plattformen sind Windows 10 oder später, Linux und MacOS ab 10.13. Und da Ghidra in Java geschrieben 
+wurde, benötigt man das Java 25 JDK \autocite{nsa:installation}.
+
+Im Zuge dieser Ausarbeitung, wird Ghidra auf einer Debian Linux VM, die im Canvas bereitgestellt wurde, installiert.
+Das Host Betriebssystem ist Windows 11. 
+
+\section{VirtualBox und Debian einrichten}
+\label{sec:virtualbox}
+
+Zuerst wird VirtualBox installiert. Dazu die Installationsdatei aus dem Internet laden. Zu finden ist diese unter 
+https://www.virtualbox.org/wiki/Downloads. Dort auf Windows hosts klicken. Nach dem Download die Exe ausführen und der 
+Installationsroutine folgen.
+
+Danach VirtualBox starten.
+
+Für die vorinstallierte Debian VM auf Canvas und in den Kurs Fortgeschrittene Themen der IT navigieren. Auf den Link 
+VM-Anleitung klicken. Hier gibt es einen bwsyncandshare Link. Diesen anklicken. Die neuste Debian Version anklicken 
+um sie herunter zu laden. 
+
+Zurück in VirtualBox. Dort auf „Datei“ klicken, dort auf „Appliance importieren“. Zur downgeloadeten Datei navigieren 
+und auf Fertigstellen klicken. Die importierte VM anklicken und auf den Starten Button klicken.
+Ins Debian einloggen. Anmelde daten stehen im Canvas.
+
+\section{Java SDK installation}
 \label{sec:grundlagengebieta}
 
-\section{Ghidra}
-\label{sec:grundlagengebieta}
+Die Java JDK 25 kann man sich direkt von Oracle Downloaden \autocite{oracle:jdk}. Nach dem Download einen Terminal 
+aufmachen dort Root rechte holen und mit dem Befehl „dpkg -i jdk-25\_linux-x64\_bin.deb“ die Datei installieren. Zur 
+Überprüfung, ob alles geklappt hat kann mit dem Befehl „java –version“ geschaut werden, ob die richtige Version 
+installiert ist.
+
+
+\section{Ghidra installation}
+\label{sec:ghidra}
+
+Die Installation von Ghidra ist sehr simple. Einfach die Zip herunterladen und starten. Dafür auf die releases Seite 
+und die Zip herunterladen \autocite{nsa:ghidra}. In den Downloadordner navigieren. Die Zip mit einem rechts-Klick 
+anklicken und dort hier entpacken klicken. Danach in den Ghidra Ordner rein. Hier eine Shell auf machen und 
+„./ghidraRun“ eingeben.
 
 %---
 \chapter{Lösung der Aufgabendateien}
@@ -671,6 +704,9 @@ Praktikums und vor allem die entwickelte Problemlösung und den
 erreichten Fortschritt darzustellen. (Sie haben Ihr Ziel erreicht und
 dies nachgewiesen).
 
+Durch diese Arbeit konnte genug Fachkenntnis mit Ghidra angeeignet werden, um die Aufgaben Dateien 
+lösen zu können. 
+
 \section{Ausblick}
 \label{sec:ausblick}
 
@@ -680,31 +716,11 @@ Arbeit nicht nur für die in der Arbeit identifizierten Problemstellungen
 verwendbar sind, sondern darüber hinaus erweitert sowie auf andere
 Probleme übertragen werden können.
 
-\subsection{Erweiterbarkeit der Ergebnisse}
-\label{sub:erweiterbarkeit}
-
-Hier kann man was über die Erweiterbarkeit der Ergebnisse sagen.
-
-\subsection{Übertragbarkeit der Ergebnisse}
-\label{sub:uebertragbarkeit}
-
-Und hier etwas über deren Übertragbarkeit.
 
 %-----------------------------------------------------------------------
 \appendix
 
 %---
 \printbibliography[heading=bibintoc]
-
-%---
-\chapter{Anhang A}
-
-\Blindtext
-\Blindtext
-
-%---
-\chapter{Anhang B}
-
-\Blindtext
 
 \end{document}
